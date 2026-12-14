@@ -3,7 +3,146 @@
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Personal-Site</title>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var saved = null;
+      try { saved = localStorage.getItem("theme"); } catch (e) {}
+      var mq = window.matchMedia("(prefers-color-scheme: dark)");
+      root.setAttribute("data-theme", saved || (mq.matches ? "dark" : "light"));
+
+      // follow OS changes unless the visitor picked a theme manually
+      mq.addEventListener && mq.addEventListener("change", function (e) {
+        var pick = null;
+        try { pick = localStorage.getItem("theme"); } catch (err) {}
+        if (!pick) root.setAttribute("data-theme", e.matches ? "dark" : "light");
+      });
+
+      document.addEventListener("DOMContentLoaded", function () {
+        var btn = document.getElementById("theme-toggle");
+        if (!btn) return;
+        function label() {
+          var dark = root.getAttribute("data-theme") === "dark";
+          btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+          btn.setAttribute("title", dark ? "Switch to light mode" : "Switch to dark mode");
+        }
+        label();
+        btn.addEventListener("click", function () {
+          var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          root.setAttribute("data-theme", next);
+          try { localStorage.setItem("theme", next); } catch (e) {}
+          label();
+        });
+      });
+    })();
+  </script>
   <style>
+    /* ---------- Theme variables ---------- */
+    :root {
+      color-scheme: light;
+      --bg: #EBF0F5;
+      --surface: #fff;
+      --text: #333;
+      --text-muted: #404F5E;
+      --text-subtle: #aaa4a4;
+      --link: #3ba022;
+      --border: #ddd;
+      --shadow: rgba(0, 0, 0, 0.1);
+      --nav-bg: #333;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #12171c;
+      --surface: #1b222a;
+      --text: #e6ebf0;
+      --text-muted: #b9c4cf;
+      --text-subtle: #7f8c99;
+      --link: #5fcf45;
+      --border: #2d3640;
+      --shadow: rgba(0, 0, 0, 0.5);
+      --nav-bg: #0b0e11;
+    }
+
+    /* Theme toggle button (lives in the top nav) */
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: none;
+      border: 1px solid #666;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      margin-left: auto;
+      padding: 0;
+      color: #f2f2f2;
+      font-family: "Nunito Sans", "Helvetica Neue", sans-serif;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .theme-toggle:hover {
+      color: #4d9a3b;
+      border-color: #4d9a3b;
+    }
+
+    .theme-toggle svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* show the moon in light mode, the sun in dark mode */
+    .theme-toggle .sun,
+    :root[data-theme="dark"] .theme-toggle .moon {
+      display: none;
+    }
+
+    :root[data-theme="dark"] .theme-toggle .sun {
+      display: block;
+    }
+
+    /* text label only used in the mobile menu */
+    .theme-toggle .theme-label {
+      display: none;
+    }
+
+    @media (max-width: 850px) {
+
+      /* hidden until the hamburger menu is opened, like the other links */
+      .theme-toggle {
+        display: none;
+        border: none;
+        border-radius: 0;
+        width: auto;
+        height: auto;
+        margin: 0;
+        padding: 12px 16px;
+        font-size: x-large;
+        text-align: left;
+      }
+
+      .topnav input.toggle:checked~.theme-toggle {
+        display: flex;
+      }
+
+      .theme-toggle .theme-label {
+        display: inline;
+      }
+
+      .theme-toggle .to-light,
+      :root[data-theme="dark"] .theme-toggle .to-dark {
+        display: none;
+      }
+
+      :root[data-theme="dark"] .theme-toggle .to-light {
+        display: inline;
+      }
+    }
+
     .toggle,
     .topnav .icon {
       display: none;
@@ -22,7 +161,7 @@
     body {
       text-align: center;
       padding: 40px 60px;
-      background: #EBF0F5;
+      background: var(--bg);
     }
 
     .alternate body {
@@ -42,7 +181,7 @@
       body {
         text-align: center;
         padding: 40px 6px;
-        background: #EBF0F5;
+        background: var(--bg);
       }
 
       .topnav a {
@@ -69,7 +208,7 @@
         top: 0;
         right: 0;
         padding: 12px 16px;
-        background-color: #333;
+        background-color: var(--nav-bg);
         color: #f2f2f2;
         font-size: xx-large;
         z-index: -1;
@@ -112,7 +251,7 @@
     }
 
     p {
-      color: #404F5E;
+      color: var(--text-muted);
       font-family: "Nunito Sans", "Helvetica Neue", sans-serif;
       font-size: 20px;
       margin: 0;
@@ -120,7 +259,7 @@
 
     a:link,
     a:visited {
-      color: #3ba022;
+      color: var(--link);
       text-decoration: none;
     }
 
@@ -135,7 +274,7 @@
       right: 0;
       z-index: 9999;
       font-family: "Nunito Sans", "Helvetica Neue", sans-serif;
-      background-color: #333;
+      background-color: var(--nav-bg);
       display: flex;
       align-items: center;
       padding: 0 80px;
@@ -171,17 +310,17 @@
 
     h1 {
       font-family: "Nunito Sans", "Helvetica Neue", sans-serif;
-      color: #333;
+      color: var(--text);
     }
 
     h2 {
       font-family: "Nunito Sans", "Helvetica Neue", sans-serif;
-      color: #333;
+      color: var(--text);
       font-size: 25px;
     }
 
     .float-container {
-      border: 3px solid #EBF0F5;
+      border: 3px solid var(--bg);
       padding: 20px;
       padding-top: 7%;
     }
@@ -217,14 +356,14 @@
 
     .interests {
       font-family: "Nunito Sans", "Helvetica Neue", sans-serif;
-      color: #333;
+      color: var(--text);
       font-size: large;
       margin-right: 0px;
     }
 
     .ul-interests {
       font-family: "Nunito Sans", "Helvetica Neue", sans-serif;
-      color: #333;
+      color: var(--text);
     }
 
     .ul-interests li {
@@ -233,7 +372,7 @@
 
     .ul-education li {
       font-family: "Nunito Sans", "Helvetica Neue", sans-serif;
-      color: #333;
+      color: var(--text);
       list-style: none;
       font-size: large;
       padding-bottom: 1px;
@@ -247,7 +386,7 @@
     }
 
     .sub-list li {
-      color: #aaa4a4;
+      color: var(--text-subtle);
       list-style: none;
       background-image: none;
       float: left;
@@ -287,7 +426,7 @@
 
     .contact {
       font-family: "Nunito Sans", "Helvetica Neue", sans-serif;
-      color: #333;
+      color: var(--text);
       max-width: 500px;
       /* Adjust the maximum width as needed */
       margin: 0 auto;
@@ -322,7 +461,7 @@
       height: fit-content;
       width: 100%;
       background-size: 100%;
-      background-color: white;
+      background-color: var(--surface);
       margin-top: 600px;
     }
 
@@ -349,6 +488,12 @@
   <a rel="noopener" href="#project">Projects</a>
   <a rel="noopener" href="#contact">Contact</a>
   <a rel="noopener" href="/documents/CV.pdf">CV</a>
+  <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode">
+    <!-- Material Icons "dark_mode" (moon) and "wb_sunny" (sun), Apache 2.0 -->
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/></svg>
+    <span class="theme-label"><span class="to-dark">Dark mode</span><span class="to-light">Light mode</span></span>
+  </button>
 </div>
 
 <body>
@@ -488,12 +633,12 @@
     justify-content: space-between;
     align-items: left;
     text-align: left;
-    color: #333;
+    color: var(--text);
     font-family: "Nunito Sans", "Helvetica Neue", sans-serif;
-    background-color: #fff;
-    border: 1px solid #ddd;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 4px var(--shadow);
     margin: 10px;
     padding: 20px;
     width: 30%;
@@ -518,7 +663,7 @@
   }
 
   .tile a {
-    color: #3ba022;
+    color: var(--link);
     text-decoration: none;
     font-weight: bold;
   }
